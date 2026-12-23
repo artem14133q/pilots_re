@@ -56,8 +56,12 @@ PILOTS/
   ...
 ```
 
-На Nintendo Switch каталог с данными — `sdmc:/switch/pilots/` (в нём же `PILOTS.EXE`); запуск — из
-hbmenu, командной строки на консоли нет.
+На Nintendo Switch расположение файлов зависит от способа запуска:
+
+- **NRO из hbmenu**: `PILOTS.EXE`, `MOVIES/` и сохранения лежат в `sdmc:/switch/pilots/`.
+- **Установленное приложение (NSO)**: `PILOTS.EXE` и `MOVIES/` лежат в корне RomFS.
+  Игра открывает системное хранилище выбранного пользователя (`save:/`) для автосохранения
+  и слотов. Сохранения с SD автоматически не переносятся.
 
 На Linux скачанному файлу нужно вернуть право на запуск — `chmod +x PILOTS_RE_x64`.
 
@@ -194,6 +198,12 @@ glibc и графика/звук, которые SDL2 загружает во в
 дистрибутивные архивы SDL2 и ffmpeg собраны против свежей. На bookworm получался порог 2.36
 (`arc4random` в `libSDL2.a` и переверсионированный `hypot` в `libavutil`) — это отсекало Ubuntu 22.04
 и Debian 11. Сейчас порог — **glibc 2.31, то есть Debian 11 и Ubuntu 20.04 или новее**.
+
+Для установленного приложения используйте `PILOTS_RE.elf` из сборки Switch и
+[`assets/switch-app.json`](assets/switch-app.json) для `npdmtool`. В NACP включите выбор
+пользователя (`StartupUserAccount = 1`), задайте ненулевые размеры хранилища и журнала
+(`UserAccountSaveDataSize`, `UserAccountSaveDataJournalSize`). `SaveDataOwnerId` должен
+совпадать с `program_id` из JSON. Для обновлений сохраняйте этот идентификатор.
 
 Windows-сборке нужны Visual Studio 2022 (MSVC) и Windows SDK, Linux и Switch — CMake, SDL2 и
 libavcodec (для Switch — devkitA64/libnx из devkitPro), macOS — SDL2, собранный под i386, и ffmpeg
