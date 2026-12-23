@@ -180,6 +180,7 @@ PILOTS/
 | Linux x86_64, самодостаточный | `sh scripts/build_linux_static_podman.sh` | `build-static/PILOTS_RE_x64` |
 | Nintendo Switch, NRO | `sh scripts/build_switch_podman.sh debug` | `build-switch-dbg/PILOTS_RE.nro` |
 | Nintendo Switch, NSP (macOS arm64) | `sh scripts/build_switch_nsp.sh ../pilots_re_files` | `build-switch-nsp/PILOTS_RE.nsp` |
+| Nintendo Switch, NSP (Windows) | `.\scripts\build_switch_nsp.ps1 ..\pilots_re_files` | `build-switch-nsp-win\PILOTS_RE.nsp` |
 | macOS i386 | `cmake -S . -B build-mac32 -DCMAKE_OSX_ARCHITECTURES=i386 -DCMAKE_OSX_SYSROOT=/ -DPILOTS_STATIC_SDL2=ON` | `build-mac32/PILOTS_RE` |
 | Релиз (архивы) | `pwsh scripts\make_release_archives.ps1 -Dist <каталог> -Out <куда>` | `pilots-re_<версия>_<платформа>.zip/.tar.gz` |
 
@@ -218,6 +219,18 @@ sh scripts/build_switch_nsp.sh ../pilots_re_files
 Скрипт собирает Release ELF, добавляет данные в RomFS и запускает
 [`nsp-kit`](third_party/nsp-kit). Готовый файл `build-switch-nsp/PILOTS_RE.nsp`
 содержит игровые ресурсы.
+
+**Windows.** Для сборки из исходников нужны CMake, Ninja и те же пакеты devkitPro
+(`C:\devkitPro` или `DEVKITPRO`). Для упаковки готового Switch ELF достаточно
+PowerShell 5.1 или 7, сабмодуля `third_party/nsp-kit` и файла `$HOME\.switch\prod.keys`
+(`-Keys` или `NSP_KEYS` для другого пути). Пример для Parallels с ELF, собранным на Mac:
+
+```powershell
+.\scripts\build_switch_nsp.ps1 ..\pilots_re_files -Elf .\build-switch-nsp\PILOTS_RE.elf -Keys Z:\.switch\prod.keys
+```
+
+Упаковка проверена на Windows 11 ARM в Parallels с Windows PowerShell 5.1.
+Результат: `build-switch-nsp-win\PILOTS_RE.nsp`.
 
 Для ручной упаковки используйте `PILOTS_RE.elf` из сборки Switch и
 [`assets/switch-app.json`](assets/switch-app.json) для `npdmtool`. В NACP включите выбор
