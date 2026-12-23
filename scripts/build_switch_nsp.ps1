@@ -18,12 +18,16 @@ if ((Get-Content -LiteralPath "$kit\SHA256SUMS") -notcontains "$hash  $archive")
 }
 
 if (!$Elf) {
-    if (!$env:DEVKITPRO) { $env:DEVKITPRO = 'C:\devkitPro' }
-    $toolchain = "$env:DEVKITPRO\cmake\Switch.cmake"
-    if (!(Test-Path -LiteralPath $toolchain)) { throw 'Нужен devkitPro или -Elf <путь к PILOTS_RE.elf>' }
-    cmake -S $root -B $build -G Ninja '-DPLATFORM_SWITCH=ON' '-DCMAKE_BUILD_TYPE=Release' "-DCMAKE_TOOLCHAIN_FILE=$toolchain"
+    # devkitPro registers /opt/devkitpro as an MSYS2 mount on Windows.
+    $sdk = if ($env:DEVKITPRO) { $env:DEVKITPRO } else { 'C:\devkitPro' }
+    if ($sdk.StartsWith('/')) { $sdk = cygpath.exe -w $sdk }
+    if (!(Test-Path -LiteralPath "$sdk\cmake\Switch.cmake")) { throw 'Нужен devkitPro или -Elf <путь к PILOTS_RE.elf>' }
+    $bin = "$sdk\msys2\usr\bin"
+    $srcDir = & "$bin\cygpath.exe" -u $root
+    $buildDir = & "$bin\cygpath.exe" -u $build
+    & "$bin\cmake.exe" -S $srcDir -B $buildDir -G Ninja '-DPLATFORM_SWITCH=ON' '-DCMAKE_BUILD_TYPE=Release' '-DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake'
     if ($LASTEXITCODE) { throw 'Ошибка конфигурации CMake' }
-    cmake --build $build --target PILOTS_RE --parallel
+    & "$bin\cmake.exe" --build $buildDir --target PILOTS_RE --parallel 4
     if ($LASTEXITCODE) { throw 'Ошибка сборки ELF' }
     $Elf = "$build\PILOTS_RE.elf"
 }

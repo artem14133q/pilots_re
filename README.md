@@ -220,8 +220,18 @@ sh scripts/build_switch_nsp.sh ../pilots_re_files
 [`nsp-kit`](third_party/nsp-kit). Готовый файл `build-switch-nsp/PILOTS_RE.nsp`
 содержит игровые ресурсы.
 
-**Windows.** Для сборки из исходников нужны CMake, Ninja и те же пакеты devkitPro
-(`C:\devkitPro` или `DEVKITPRO`). Для упаковки готового Switch ELF достаточно
+**Windows.** В установщике devkitPro выберите Switch Development. В терминале
+devkitPro MSYS2 установите зависимости: `pacman -S --needed cmake ninja switch-dev switch-sdl2 switch-ffmpeg`.
+Скрипт использует CMake из MSYS2 и распознаёт стандартный путь `DEVKITPRO=/opt/devkitpro`.
+
+Для сборки из исходников откройте PowerShell в корне репозитория:
+
+```powershell
+git submodule update --init --recursive
+.\scripts\build_switch_nsp.ps1 ..\pilots_re_files
+```
+
+Для упаковки готового Switch ELF достаточно
 PowerShell 5.1 или 7, сабмодуля `third_party/nsp-kit` и файла `$HOME\.switch\prod.keys`
 (`-Keys` или `NSP_KEYS` для другого пути). Пример для Parallels с ELF, собранным на Mac:
 
@@ -229,7 +239,8 @@ PowerShell 5.1 или 7, сабмодуля `third_party/nsp-kit` и файла 
 .\scripts\build_switch_nsp.ps1 ..\pilots_re_files -Elf .\build-switch-nsp\PILOTS_RE.elf -Keys Z:\.switch\prod.keys
 ```
 
-Упаковка проверена на Windows 11 ARM в Parallels с Windows PowerShell 5.1.
+Сборка из исходников и упаковка готового ELF проверены на Windows 11 ARM
+в Parallels с Windows PowerShell 5.1, devkitA64 GCC 16.1 и libnx 4.12.
 Результат: `build-switch-nsp-win\PILOTS_RE.nsp`.
 
 Для ручной упаковки используйте `PILOTS_RE.elf` из сборки Switch и
