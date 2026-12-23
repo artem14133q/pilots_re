@@ -21,7 +21,8 @@
 | Windows x64 | `PILOTS_RE_x64.EXE` | рядом с x86, каждый со своим `SDL2.dll` |
 | Linux i386 | `PILOTS_RE` | собирается в контейнере `pilots-build` |
 | Linux x86_64 | `PILOTS_RE_x64` | |
-| Nintendo Switch | `PILOTS_RE.nro` | |
+| Nintendo Switch, hbmenu | `PILOTS_RE.nro` | данные на SD |
+| Nintendo Switch, NSP | `PILOTS_RE.nsp` | RomFS и системные сохранения |
 | macOS Intel, 10.13–10.14 | `PILOTS_RE` | i386, самодостаточный exe |
 
 > [!NOTE]
@@ -177,7 +178,8 @@ PILOTS/
 | Linux i386 | `cmake -S . -B build32 -DPILOTS_M32=ON` (в контейнере `pilots-build`) | `build32/PILOTS_RE` |
 | Linux x86_64 | `cmake -S . -B build64` | `build64/PILOTS_RE_x64` |
 | Linux x86_64, самодостаточный | `sh scripts/build_linux_static_podman.sh` | `build-static/PILOTS_RE_x64` |
-| Nintendo Switch | `sh scripts/build_switch_podman.sh debug` | `build-switch-dbg/PILOTS_RE.nro` |
+| Nintendo Switch, NRO | `sh scripts/build_switch_podman.sh debug` | `build-switch-dbg/PILOTS_RE.nro` |
+| Nintendo Switch, NSP (macOS arm64) | `sh scripts/build_switch_nsp.sh ../pilots_re_files` | `build-switch-nsp/PILOTS_RE.nsp` |
 | macOS i386 | `cmake -S . -B build-mac32 -DCMAKE_OSX_ARCHITECTURES=i386 -DCMAKE_OSX_SYSROOT=/ -DPILOTS_STATIC_SDL2=ON` | `build-mac32/PILOTS_RE` |
 | Релиз (архивы) | `pwsh scripts\make_release_archives.ps1 -Dist <каталог> -Out <куда>` | `pilots-re_<версия>_<платформа>.zip/.tar.gz` |
 
@@ -199,11 +201,31 @@ glibc и графика/звук, которые SDL2 загружает во в
 (`arc4random` в `libSDL2.a` и переверсионированный `hypot` в `libavutil`) — это отсекало Ubuntu 22.04
 и Debian 11. Сейчас порог — **glibc 2.31, то есть Debian 11 и Ubuntu 20.04 или новее**.
 
-Для установленного приложения используйте `PILOTS_RE.elf` из сборки Switch и
+### Nintendo Switch: сборка NSP
+
+На Mac с Apple Silicon нужны CMake, devkitPro с devkitA64, libnx, `switch-sdl2`,
+`switch-ffmpeg` и `switch-tools`. По умолчанию используются `/opt/devkitpro` и
+`~/.switch/prod.keys`; другие пути задаются переменными `DEVKITPRO` и `NSP_KEYS`.
+
+Из корня репозитория:
+
+```sh
+git submodule update --init --recursive
+sh scripts/build_switch_nsp.sh ../pilots_re_files
+```
+
+Аргумент — путь к каталогу оригинальной игры с `PILOTS.EXE` и папкой `MOVIES/`.
+Скрипт собирает Release ELF, добавляет данные в RomFS и запускает
+[`nsp-kit`](third_party/nsp-kit). Готовый файл `build-switch-nsp/PILOTS_RE.nsp`
+содержит игровые ресурсы.
+
+Для ручной упаковки используйте `PILOTS_RE.elf` из сборки Switch и
 [`assets/switch-app.json`](assets/switch-app.json) для `npdmtool`. В NACP включите выбор
 пользователя (`StartupUserAccount = 1`), задайте ненулевые размеры хранилища и журнала
 (`UserAccountSaveDataSize`, `UserAccountSaveDataJournalSize`). `SaveDataOwnerId` должен
 совпадать с `program_id` из JSON. Для обновлений сохраняйте этот идентификатор.
+
+### Зависимости
 
 Windows-сборке нужны Visual Studio 2022 (MSVC) и Windows SDK, Linux и Switch — CMake, SDL2 и
 libavcodec (для Switch — devkitA64/libnx из devkitPro), macOS — SDL2, собранный под i386, и ffmpeg
@@ -222,7 +244,7 @@ libavcodec (для Switch — devkitA64/libnx из devkitPro), macOS — SDL2, �
 | `tests/` | Скрипты ручной проверки функций порта (Windows — PowerShell, Linux — sh) |
 | `scripts/` | Запуск Linux-сборки, сборка и развёртывание Switch |
 | `patches/` | Патч SDL2 для i386 macOS + порядок сборки |
-| `third_party/` | SDL2 (заголовки и библиотеки), libADLMIDI (сабмодуль) |
+| `third_party/` | SDL2 (заголовки и библиотеки), сабмодули libADLMIDI и nsp-kit |
 | `assets/` | Значок Nintendo Switch (`switch_icon.bmp`, 128×128) |
 
 ## Документация
